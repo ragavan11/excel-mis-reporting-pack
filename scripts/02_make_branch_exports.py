@@ -1,0 +1,173 @@
+"""
+02_make_branch_exports.py  -  ONE-TIME: turn the clean subset into realistic, MESSY branch files
+
+IMPORTANT (honesty): the numbers are real public data, but the file split and every
+"mess" below is SIMULATED on purpose, so the refresh script has real problems to solve.
+Every change is listed in docs/messiness_log.md (written by this script).
+
+One CSV per sales zone per month:  Sales_2024-01_Central.csv ... (48 files)
+  Jan-Nov -> data/branch_exports/        (the "history" already received)
+  Dec     -> data/incoming_next_month/   (held back for the "new month arrives" demo)
+
+Each zone exports in its own style (like different branch systems in real life):
+  Central      US dates MM/DD/YYYY, clean snake_case headers
+  East         DD-MM-YYYY dates, Title Case headers with spaces, money as text "$1,234.50"
+  Quad Cities  ISO dates, 2 junk title lines above the header, a TOTAL row at the bottom
+  University   DD-Mon-YYYY dates, columns in a different order, CAPS names with extra spaces,
+               blank rows, ~1% duplicated lines
+  All zones    store names typed inconsistently (case, spaces, Hy-Vee/HyVee)
+  Extra        March East is sent twice (..._RESENT.csv) -> tests de-duplication
+
+Usage:  py scripts/02_make_branch_exports.py
+"""
+import csv
+import random
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+SUBSET = PROJECT / "data" / "raw_source" / "subset_2024.csv"
+OUT_HIST = PROJECT / "data" / "branch_exports"
+OUT_NEXT = PROJECT / "data" / "incoming_next_month"
+REF_DIR = PROJECT / "data" / "reference"
+LOG = PROJECT / "docs" / "messiness_log.md"
+SEED = 2024
+
+# Columns the "branch systems" export (standard names)
+EXPORT_COLS = ["invoice_id", "ordered_on", "store_no", "store_name", "store_city", "county_name",
+               "category_name", "vendor_name", "item_no", "im_desc", "bottle_volume_ml",
+               "sales_bottles", "sales_dollars", "sales_liters"]
+MONEY_COLS = {"sales_dollars"}
+
+# How each zone writes dates (Python strftime codes) - also saved to source_config.csv
+DATE_FORMATS = {
+    "Central": "%m/%d/%Y",
+    "East": "%d-%m-%Y",
+    "Quad Cities": "%Y-%m-%d",
+    "University": "%d-%b-%Y",
+}
+
+
+def messy_store_name(name, rnd):
+    """Simulate people/systems typing the same store name differently."""
+    variants = [
+        name,
+        name.upper(),
+        name.lower(),
+        name + "  ",
+        "  " + name,
+        name.replace("Hy-Vee", "HyVee").replace("HY-VEE", "HYVEE"),
+        name.replace(" ", "  ", 1),
+    ]
+    return rnd.choice(variants)
+
+
+def money_text(value):
+    return f"${float(value):,.2f}"
+
+
+def title_header(col):
+    return col.replace("_", " ").title().replace("Id", "ID").replace("No", "No.").replace("Ml", "ml")
+
+
+def main():
+    rnd = random.Random(SEED)
+    for d in (OUT_HIST, OUT_NEXT, REF_DIR, LOG.parent):
+        d.mkdir(parents=True, exist_ok=True)
+    for old in list(OUT_HIST.glob("*.csv")) + list(OUT_NEXT.glob("*.csv")):
+        old.unlink()
+
+    groups = defaultdict(list)                        # (zone, month) -> rows
+    with open(SUBSET, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            m = int(row["ordered_on"][5:7])
+            groups[(row["zone"], m)].append(row)
+
+    stats = defaultdict(int)
+    file_rows = []
+    for (zone, m) in sorted(groups):
+        rows = sorted(groups[(zone, m)], key=lambda r: (r["ordered_on"], r["invoice_id"]))
+        fname = f"Sales_2024-{m:02d}_{zone.replace(' ', '')}.csv"
+        target_dir = OUT_NEXT if m == 12 else OUT_HIST
+        lines = []
+        for r in rows:
+            d = date.fromisoformat(r["ordered_on"])
+            out = {c: r[c] for c in EXPORT_COLS}
+            out["ordered_on"] = d.strftime(DATE_FORMATS[zone])
+            out["store_name"] = messy_store_name(r["store_name"], rnd)
+            if zone == "East":
+                for c in MONEY_COLS:
+                    out[c] = money_text(out[c])
+            if zone == "University":
+                out["store_name"] = "  ".join(out["store_name"].upper().split(" "))
+            lines.append(out)
+
+        cols = list(EXPORT_COLS)
+        if zone == "University":                       # different column order
+            cols = cols[2:6] + cols[:2] + cols[6:]
+            dups = rnd.sample(range(len(lines)), max(1, len(lines) // 100))
+            for i in sorted(dups, reverse=True):
+                lines.insert(i + 1, dict(lines[i]))
+            stats["duplicate_lines"] += len(dups)
+        header = [title_header(c) for c in cols] if zone == "East" else cols
+
+        path = target_dir / fname
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            if zone == "Quad Cities":
+                w.writerow([f"Sales Export - Quad Cities Zone - {date(2024, m, 1):%B %Y}"])
+                w.writerow([f"Generated by branch POS on {date(2024, m, 28):%Y-%m-%d} 08:15"])
+                stats["junk_title_lines"] += 2
+            w.writerow(header)
+            for i, line in enumerate(lines):
+                w.writerow([line[c] for c in cols])
+                if zone == "University" and rnd.random() < 0.005:
+                    w.writerow([""] * len(cols))
+                    stats["blank_rows"] += 1
+            if zone == "Quad Cities":
+                total = sum(float(l["sales_dollars"]) for l in lines)
+                w.writerow(["TOTAL"] + [""] * (len(cols) - 3) + [f"{total:.2f}", ""])
+                stats["total_footer_rows"] += 1
+        file_rows.append((path.relative_to(PROJECT).as_posix(), zone, m, len(rows), len(lines)))
+
+    # The re-sent file (exact duplicate of March East)
+    src = OUT_HIST / "Sales_2024-03_East.csv"
+    resent = OUT_HIST / "Sales_2024-03_East_RESENT.csv"
+    resent.write_bytes(src.read_bytes())
+    resent_rows = sum(1 for _ in open(resent, encoding="utf-8")) - 1
+
+    with open(REF_DIR / "source_config.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["zone", "file_tag", "date_format", "notes"])
+        notes = {"Central": "clean headers", "East": "Title Case headers, money as text",
+                 "Quad Cities": "2 junk lines above header, TOTAL footer",
+                 "University": "column order differs, blank rows, duplicate lines"}
+        for z, fmt in DATE_FORMATS.items():
+            w.writerow([z, z.replace(" ", ""), fmt, notes[z]])
+
+    with open(LOG, "w", encoding="utf-8") as f:
+        f.write("# Messiness log (simulated problems)\n\n")
+        f.write("The sales numbers are **real** (Iowa Liquor Sales 2024, CC BY 4.0). "
+                "The split into branch files and every problem below were **added on purpose** "
+                f"by `scripts/02_make_branch_exports.py` (random seed {SEED}, so it is repeatable).\n\n")
+        f.write("| Zone | Date format | Simulated problems |\n|---|---|---|\n")
+        for z in DATE_FORMATS:
+            f.write(f"| {z} | `{DATE_FORMATS[z]}` | {notes[z]}; store names typed inconsistently |\n")
+        f.write("\n| Problem | Count |\n|---|---|\n")
+        f.write(f"| Duplicated lines inside University files | {stats['duplicate_lines']:,} |\n")
+        f.write(f"| Blank rows inside University files | {stats['blank_rows']:,} |\n")
+        f.write(f"| Junk title lines above header (Quad Cities) | {stats['junk_title_lines']:,} |\n")
+        f.write(f"| TOTAL footer rows (Quad Cities) | {stats['total_footer_rows']:,} |\n")
+        f.write(f"| Re-sent file `Sales_2024-03_East_RESENT.csv` (whole file duplicated) | {resent_rows:,} lines |\n")
+        f.write("| Store not in the store master (\"new outlet\") | 1 store - see `data/reference/selection_summary.txt` |\n")
+        f.write("\n## Files\n\n| File | Zone | Month | Real lines | Lines in file (incl. duplicates) |\n|---|---|---|---|---|\n")
+        for p, z, m, real, written in file_rows:
+            f.write(f"| `{p}` | {z} | {m:02d} | {real:,} | {written:,} |\n")
+    print(f"Wrote {len(file_rows)} files + 1 re-sent file. Log: {LOG.relative_to(PROJECT)}")
+    for k, v in stats.items():
+        print(f"  {k}: {v}")
+
+
+if __name__ == "__main__":
+    main()

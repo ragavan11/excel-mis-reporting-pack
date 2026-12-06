@@ -1,0 +1,5 @@
+zone,file_tag,date_format,notes
+Central,Central,%m/%d/%Y,clean headers
+East,East,%d-%m-%Y,"Title Case headers, money as text"
+Quad Cities,QuadCities,%Y-%m-%d,"2 junk lines above header, TOTAL footer"
+University,University,%d-%b-%Y,"column order differs, blank rows, duplicate lines"

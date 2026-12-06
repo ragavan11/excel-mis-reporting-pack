@@ -1,0 +1,53 @@
+Source rows read: 2,590,975
+Stores per zone: 10 (seeded random sample, seed 2024, of stores active all 12 months with at least $50,000 sales)
+Subset rows written: 53,508 (duplicate invoice_id skipped in source: 0)
+Unmapped 'new store' (left out of store_master on purpose): 9001 (CEDAR RIDGE VINEYARDS (ET)) in zone University
+Seasonality index used for targets: 1:1.006, 2:0.951, 3:0.944, 4:1.120, 5:1.063, 6:0.983, 7:1.017, 8:0.909, 9:0.959, 10:1.050, 11:0.976, 12:1.022
+
+Central:
+    5092  KUM & GO #3035 / WEST DES MOINES              WEST DES MOINES  sales $   99,269.09  rows  1,898
+    3420  SAM'S CLUB 6344 / WINDSOR HEIGHTS             WINDSOR HEIGHTS  sales $3,029,773.94  rows  3,055
+    6118  CASH SAVER #33 / DES MOINES                   DES MOINES       sales $  318,864.29  rows  2,033
+    5507  QUIK TRIP #559 / FLEUR                        DES MOINES       sales $   93,248.90  rows  1,559
+    4371  KUM & GO #50 / WEST DES MOINES                WEST DES MOINES  sales $   82,981.09  rows  1,006
+    3678  SMOKE SHOP, THE                               DES MOINES       sales $  116,722.32  rows    725
+    6078  KUM & GO #0185 / BONDURANT                    BONDURANT        sales $   73,014.73  rows    882
+    4803  WALGREENS #07453 / DES MOINES                 DES MOINES       sales $  106,177.16  rows    556
+    6214  CASEY'S #3934 / ANKENY                        ANKENY           sales $  116,485.33  rows    895
+    6057  KUM & GO #0731 / DES MOINES                   DES MOINES       sales $  191,165.37  rows  2,635
+
+East:
+    4487  CASEY'S GENERAL STORE #2787 / CEDAR RAPIDS    CEDAR RAPIDS     sales $  171,951.08  rows  1,099
+    5462  7STAR LIQUOR & TOBACCO OUTLET                 CEDAR RAPIDS     sales $  187,841.31  rows  1,098
+    4180  SMOKIN' JOE'S #10 TOBACCO AND LIQUOR OUTLET   MARION           sales $  117,657.22  rows  1,441
+    5813  CASEY'S GENERAL STORE #2791 / CEDAR RAPIDS    CEDAR RAPIDS     sales $   72,453.12  rows    718
+    5356  CASEY'S GENERAL STORE # 3561/ CEDAR RAPIDS    CEDAR RAPIDS     sales $  135,670.90  rows  1,052
+    4856  BROTHERS MARKET / LISBON                      LISBON           sales $   52,114.33  rows    360
+    5094  CASEY'S GENERAL STORE #2778 / CEDAR           CEDAR RAPIDS     sales $  129,618.83  rows  1,066
+    5428  CASEY'S GENERAL STORE # 2789/ CEDAR RAPIDS    CEDAR RAPIDS     sales $   63,308.76  rows    389
+    6280  BP TO GO #1 / CEDAR RAPIDS                    CEDAR RAPIDS     sales $   79,721.30  rows    655
+    5636  BIG DISCOUNT LIQUOR / CEDAR RAPIDS            CEDAR RAPIDS     sales $  210,280.38  rows  1,416
+
+Quad Cities:
+    4552  CASEY'S GENERAL STORE #2493 / BUFFALO         BUFFALO          sales $   92,151.64  rows    518
+    5029  THE LIQUOR STOP LLC                           DAVENPORT        sales $  339,619.24  rows  1,947
+    4915  CASEY'S GENERAL STORE #2429 / BETTENDORF      BETTENDORF       sales $   83,196.04  rows  1,035
+    5403  GOLDEN MART                                   DAVENPORT        sales $  148,545.17  rows  1,069
+    3805  WASHINGTON STREET MINI MART                   DAVENPORT        sales $  234,487.49  rows  1,157
+    4912  CASEY'S GENERAL STORE #2531 / ELDRIDGE        ELDRIDGE         sales $   56,533.94  rows    529
+  010138  BRADY MART / DAVENPORT                        DAVENPORT        sales $  176,175.15  rows  1,373
+    5436  SMOKIN' JOE'S #8 TOBACCO AND LIQUOR OUTLET    DAVENPORT        sales $  123,474.98  rows  1,962
+    5555  SUB EXPRESS & GAS                             DAVENPORT        sales $  197,156.14  rows  1,135
+    5716  BIG 10 MART #69                               BETTENDORF       sales $   69,576.79  rows  1,026
+
+University:
+    3670  WAL-MART 2827 / CORALVILLE                    CORALVILLE       sales $  491,626.03  rows  2,853
+    5824  CASEY'S GENERAL STORE #1695 / SOLON           SOLON            sales $   56,277.73  rows    395
+    5926  GOPUFF / IOWA CITY                            IOWA CITY        sales $   56,480.55  rows    295
+    5870  KEYSTONE LIQUOR                               CORALVILLE       sales $  312,670.22  rows  1,991
+    4787  380BP / SWISHER                               SWISHER          sales $   82,528.29  rows    912
+    5829  CASEY'S GENERAL STORE #3858 - IOWA CITY       IOWA CITY        sales $   89,336.93  rows    549
+    6035  BOOTLEGGING BARZINIS                          CORALVILLE       sales $  474,033.98  rows  2,455
+    5786  CASEY'S GENERAL STORE #2779 / CORALVILLE      CORALVILLE       sales $   74,947.23  rows    573
+    2622  HY-VEE FOOD STORE / IOWA CITY                 IOWA CITY        sales $  975,778.80  rows  5,191
+    5242  KUM & GO #3502 / IOWA CITY                    IOWA CITY        sales $   78,671.26  rows  1,669

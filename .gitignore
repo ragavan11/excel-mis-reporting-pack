@@ -1,0 +1,17 @@
+# Big public download and the subset made from it (re-create with scripts/01_make_subset.py)
+data/raw_source/
+
+# Automatic backups made by every refresh
+workbook/backup/
+
+# Lock files left by WPS / Excel while a workbook is open
+~$*
+.~*
+
+# Monthly PDFs you export (only the sample is kept)
+output/*.pdf
+!output/sample/
+
+__pycache__/
+*.pyc
+dist/
